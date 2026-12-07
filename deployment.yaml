@@ -12,6 +12,7 @@ spec:
       labels:
         app: calculator
     spec:
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: ecr-secret
       containers:
@@ -19,3 +20,12 @@ spec:
           image: 754947719186.dkr.ecr.ap-southeast-2.amazonaws.com/calculator:v1
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+              ephemeral-storage: "100Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+              ephemeral-storage: "500Mi"
