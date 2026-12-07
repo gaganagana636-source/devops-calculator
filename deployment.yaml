@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calculator-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calculator
+  template:
+    metadata:
+      labels:
+        app: calculator
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: calculator
+          image: 754947719186.dkr.ecr.ap-southeast-2.amazonaws.com/calculator:v1
+          ports:
+            - containerPort: 8080

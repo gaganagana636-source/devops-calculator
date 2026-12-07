@@ -1,27 +1,41 @@
-import java.util.Scanner;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
 
 public class Calculator {
+    public static void main(String[] args) throws Exception {
 
-    public static void main(String[] args) {
+        HttpServer server = HttpServer.create(
+            new InetSocketAddress(8080), 0);
 
-        Scanner sc = new Scanner(System.in);
+        server.createContext("/", exchange -> {
+            String response;
+            int status = 200;
 
-        System.out.println("Enter first number:");
-        int a = sc.nextInt();
+            try {
+                String query = exchange.getRequestURI().getQuery();
+                String[] values = query.split("&");
 
-        System.out.println("Enter second number:");
-        int b = sc.nextInt();
+                int a = Integer.parseInt(values[0].split("=")[1]);
+                int b = Integer.parseInt(values[1].split("=")[1]);
 
-        System.out.println("Addition: " + (a + b));
-        System.out.println("Subtraction: " + (a - b));
-        System.out.println("Multiplication: " + (a * b));
+                response =
+                    "Addition: " + (a + b) + "\n" +
+                    "Subtraction: " + (a - b) + "\n" +
+                    "Multiplication: " + (a * b) + "\n" +
+                    "Division: " + (b != 0 ? String.valueOf(a / b) : "Cannot divide by zero");
 
-        if (b != 0) {
-            System.out.println("Division: " + (a / b));
-        } else {
-            System.out.println("Cannot divide by zero");
-        }
+            } catch (Exception e) {
+                status = 400;
+                response = "Please provide numbers using /?a=10&b=5";
+            }
 
-        sc.close();
+            byte[] data = response.getBytes();
+            exchange.sendResponseHeaders(status, data.length);
+            exchange.getResponseBody().write(data);
+            exchange.close();
+        });
+
+        server.start();
+        System.out.println("Calculator running on port 8080");
     }
 }
